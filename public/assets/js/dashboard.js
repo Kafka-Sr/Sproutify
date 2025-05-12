@@ -6,67 +6,255 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize Firebase
     firebase.initializeApp(firebaseConfig);
     const userId = window.userId || "j2yPIWEiV8YL7HGvIgJhdeUBfm52";
+    const alertsRef = firebase.database().ref(`Database/${userId}/alerts`);
+    const pumpStatusRef = firebase.database().ref(`Database/${userId}/pump_status`);
+    const soilStatusRef = firebase.database().ref(`Database/${userId}/soil_status`);
 
-    // ===== ADD PUMP NOTIFICATION CODE START =====
-    // DOM Elements for pump notification
-    const pumpNotification = document.getElementById('pump-notification');
-    const closePumpNotification = document.getElementById('close-pump-notification');
-    const dismissPumpNotification = document.getElementById('dismiss-pump-notification');
-    const viewAlertsBtn = document.getElementById('view-alerts-btn');
+    // Add this line right before the end of the DOMContentLoaded function:
+    setupPumpControls();
 
-    // Track pump status
-    let lastPumpStatus = null;
-    let notificationShownForCurrentStatus = false;
+    // Pump Control
+    function setupPumpControls() {
+        // DOM Elements
+        const activatePumpBtn = document.getElementById('activate-pump-btn');
+        const deactivatePumpBtn = document.getElementById('deactivate-pump-btn');
+        const pumpStatusDisplay = document.getElementById('pump-status-display');
 
-    function showPumpNotification(soilPercentage) {
-    document.getElementById('notification-soil-percentage').textContent = soilPercentage;
-    pumpNotification.classList.remove('hidden');
+        // Only proceed if elements exist (for admin users)
+        if (!activatePumpBtn || !deactivatePumpBtn) return;
+
+        // Firebase references
+        const pumpControlRef = firebase.database().ref(`Database/${userId}/control_pump`);
+        const pumpStatusRef = firebase.database().ref(`Database/${userId}/control_pump`);
+
+        // Monitor real-time pump status
+        pumpStatusRef.on('value', (snapshot) => {
+            const status = snapshot.val();
+            if (status) {
+                pumpStatusDisplay.textContent = status;
+                activatePumpBtn.disabled = (status === "ON");
+                deactivatePumpBtn.disabled = (status === "OFF");
+            }
+        });
+
+        // Button event listeners
+        activatePumpBtn.addEventListener('click', () => {
+            if (confirm("Activate pump now?")) {
+                pumpControlRef.set("ON")
+                    .then(() => console.log("Pump activated"))
+                    .catch(err => console.error("Activation failed:", err));
+            }
+        });
+
+        deactivatePumpBtn.addEventListener('click', () => {
+            if (confirm("Deactivate pump now?")) {
+                pumpControlRef.set("OFF")
+                    .then(() => console.log("Pump deactivated"))
+                    .catch(err => console.error("Deactivation failed:", err));
+            }
+        });
     }
 
-    function hidePumpNotification() {
-    pumpNotification.classList.add('hidden');
+    // Alert System
+    let lastAlertKey = null;
+
+    // Initialize alerts
+    function initAlerts() {
+        // Add admin class to body if admin
+        if (isAdmin) {
+            document.body.classList.add('admin');
+        }
+
+        // Monitor new alerts
+        alertsRef.orderByKey().limitToLast(1).on('child_added', (snapshot) => {
+            const alertData = snapshot.val();
+            const alertKey = snapshot.key;
+            
+            // Only show if it's a new alert
+            if (alertKey !== lastAlertKey) {
+                showSideAlert(alertData);
+                lastAlertKey = alertKey;
+            }
+        });
+
+        // Setup alerts tab
+        setupAlertsTab();
     }
 
-    // Event listeners for notification buttons
-    if (closePumpNotification && dismissPumpNotification && viewAlertsBtn) {
-    closePumpNotification.addEventListener('click', hidePumpNotification);
-    dismissPumpNotification.addEventListener('click', hidePumpNotification);
-    viewAlertsBtn.addEventListener('click', () => {
-        hidePumpNotification();
-        tabButtons.alerts.click();
+    // Show side alert
+    function showSideAlert(alertData) {
+        const sideAlert = document.getElementById('side-alert');
+        const alertMessage = document.getElementById('alert-message');
+        const alertTime = document.getElementById('alert-time');
+        
+        // Format timestamp (YY/MM/DD HH:MM:SS)
+        const ts = alertData.timestamp;
+        const formattedTime = `${ts.slice(0,4)}/${ts.slice(4,6)}/${ts.slice(6,8)} ${ts.slice(8,10)}:${ts.slice(10,12)}:${ts.slice(12,14)}`;
+        
+        alertMessage.textContent = `🌱 Pump automatically activated (Soil: ${alertData.soil_percentage}%)`;
+        alertTime.textContent = formattedTime;
+        
+        sideAlert.classList.remove('hidden');
+        sideAlert.classList.add('show');
+        
+        // Auto-hide after 5 seconds
+        setTimeout(() => {
+            sideAlert.classList.remove('show');
+        }, 5000);
+    }
+
+    // Close alert handler
+    document.querySelector('.side-alert .close')?.addEventListener('click', () => {
+        document.getElementById('side-alert').classList.remove('show');
     });
+
+    // Alerts Tab System
+    function setupAlertsTab() {
+        const alerts = {
+            allAlerts: [],
+            filteredAlerts: [],
+            currentPage: 1,
+            rowsPerPage: 10,
+            ref: alertsRef,
+
+            init() {
+                this.setupEvents();
+                this.loadData();
+            },
+
+            setupEvents() {
+                document.getElementById('alerts-prev')?.addEventListener('click', () => this.changePage(-1));
+                document.getElementById('alerts-next')?.addEventListener('click', () => this.changePage(1));
+                document.getElementById('apply-alerts-filters')?.addEventListener('click', () => this.applyFilters());
+                document.getElementById('reset-alerts-filters')?.addEventListener('click', () => this.resetFilters());
+                
+                document.getElementById('alerts-content')?.addEventListener('click', (e) => {
+                    const deleteBtn = e.target.closest('.delete-alert-btn');
+                    if (deleteBtn) this.deleteAlert(deleteBtn.dataset.id);
+                });
+            },
+
+            renderList(page = 1) {
+                const tbody = document.getElementById('alerts-list');
+                if (!tbody) return;
+                
+                const start = (page-1)*this.rowsPerPage;
+                const slice = this.filteredAlerts.slice(start, start + this.rowsPerPage);
+
+                tbody.innerHTML = slice.length ? slice.map(alert => `
+                    <div class="glass rounded-lg p-4 mb-2 relative">
+                        <div class="font-medium">${this.formatAlertDate(alert.data.timestamp)}</div>
+                        <div class="text-green-600">
+                            🌱 Pump automatically activated
+                        </div>
+                        <div class="text-sm text-gray-500">
+                            Soil Moisture: ${alert.data.soil_percentage}%
+                        </div>
+                        <button class="delete-alert-btn absolute top-2 right-2 text-red-500 hover:text-red-700" 
+                                data-id="${alert.key}">
+                            🗑️
+                        </button>
+                    </div>
+                `).join('') : `<div class="text-center py-4 text-gray-500">No alerts found</div>`;
+
+                const countDisplay = document.getElementById('alerts-count');
+                if (countDisplay) {
+                    countDisplay.textContent = 
+                        `Showing ${Math.min(start + this.rowsPerPage, this.filteredAlerts.length)} of ${this.filteredAlerts.length} alerts`;
+                }
+                
+                const prevBtn = document.getElementById('alerts-prev');
+                const nextBtn = document.getElementById('alerts-next');
+                if (prevBtn && nextBtn) {
+                    prevBtn.disabled = page === 1;
+                    nextBtn.disabled = page >= Math.ceil(this.filteredAlerts.length/this.rowsPerPage);
+                }
+            },
+
+            formatAlertDate(timestamp) {
+                if (typeof timestamp !== 'string' || timestamp.length !== 14) return timestamp;
+                return `${timestamp.slice(0,4)}/${timestamp.slice(4,6)}/${timestamp.slice(6,8)} ${timestamp.slice(8,10)}:${timestamp.slice(10,12)}`;
+            },
+
+            async loadData() {
+                try {
+                    const snapshot = await this.ref.orderByKey().once('value');
+                    this.allAlerts = [];
+                    snapshot.forEach(cs => {
+                        this.allAlerts.push({ 
+                            key: cs.key, 
+                            data: cs.val() 
+                        });
+                    });
+                    this.filteredAlerts = [...this.allAlerts.reverse()];
+                    this.currentPage = 1;
+                    this.renderList();
+                } catch (err) {
+                    console.error("Failed to load alerts:", err);
+                }
+            },
+
+            applyFilters() {
+                const startDate = document.getElementById('alerts-start-date')?.value;
+                const endDate = document.getElementById('alerts-end-date')?.value;
+                
+                const startTS = startDate ? startDate.replace(/-/g, '') : null;
+                const endTS = endDate ? endDate.replace(/-/g, '') : null;
+                
+                this.filteredAlerts = this.allAlerts.filter(alert => {
+                    const alertTS = alert.data.timestamp.slice(0,8); // YYYYMMDD
+                    return (!startTS || alertTS >= startTS) && (!endTS || alertTS <= endTS);
+                });
+                
+                this.currentPage = 1;
+                this.renderList();
+            },
+
+            resetFilters() {
+                const startDate = document.getElementById('alerts-start-date');
+                const endDate = document.getElementById('alerts-end-date');
+                
+                if (startDate) startDate.value = '';
+                if (endDate) endDate.value = '';
+                
+                this.filteredAlerts = [...this.allAlerts];
+                this.currentPage = 1;
+                this.renderList();
+            },
+
+            changePage(delta) {
+                this.currentPage += delta;
+                this.renderList(this.currentPage);
+            },
+
+            async deleteAlert(id) {
+                if (!isAdmin) return;
+                
+                if (confirm("Delete this alert?")) {
+                    try {
+                        await this.ref.child(id).remove();
+                        this.loadData();
+                    } catch (err) {
+                        console.error("Failed to delete:", err);
+                    }
+                }
+            }
+        };
+
+        // Initialize when alerts tab is clicked
+        document.getElementById('alerts-tab')?.addEventListener('click', () => {
+            alerts.init();
+        });
     }
 
-    // Monitor pump status
-    firebase.database().ref(`Database/${userId}`).on('value', (snapshot) => {
-    const data = snapshot.val();
-    if (!data) return;
-
-    const currentPumpStatus = data.pump_status;
-    const soilStatus = data.soil_status;
-    const soilPercentage = data.soil_percentage;
-
-    if (currentPumpStatus === "ON" && 
-        currentPumpStatus !== lastPumpStatus &&
-        !notificationShownForCurrentStatus &&
-        soilStatus === "Kering") {
-        
-        showPumpNotification(soilPercentage);
-        notificationShownForCurrentStatus = true;
-        
-        setTimeout(hidePumpNotification, 10000);
-    }
-
-    if (currentPumpStatus === "OFF") {
-        notificationShownForCurrentStatus = false;
-    }
-
-    lastPumpStatus = currentPumpStatus;
+    // Initialize alert system when DOM is ready
+    document.addEventListener('DOMContentLoaded', () => {
+        initAlerts();
     });
 
     const readingsRef = firebase.database().ref(`Database/${userId}/readings`);
     const ref = firebase.database().ref(`Database/${userId}/readings`); 
-    // Put this near the top of your dashboard.js, outside other functions
+
     const userMenuButton = document.getElementById('user-menu-button');
     const userDropdown = document.getElementById('user-dropdown');
 
@@ -585,7 +773,7 @@ document.addEventListener('DOMContentLoaded', function() {
         filteredAlerts: [],
         currentPage: 1,
         rowsPerPage: 10,
-        ref: firebase.database().ref(`Database/${userId}/alerts`),
+        ref: alertsRef,
 
         init() {
             this.setupEvents();
@@ -613,10 +801,8 @@ document.addEventListener('DOMContentLoaded', function() {
             <div class="glass rounded-lg p-4 flex justify-between items-center">
                 <div>
                     <div class="font-medium">${this.formatAlertDate(alert.data.timestamp)}</div>
-                    <div class="${alert.data.pump_status === 'ON' ? 'text-green-600' : 'text-gray-600'}">
-                        ${alert.data.pump_status === 'ON' 
-                            ? '🌱 Tanah terdeteksi kering. Tanaman berhasil disiram otomatis' 
-                            : '🌱 Sistem penyiraman tidak aktif'}
+                    <div class="text-green-600">
+                        🌱 Tanaman berhasil disiram secara otomatis
                     </div>
                     <div class="text-sm text-gray-500">
                         Soil Moisture: ${alert.data.soil_percentage}%
@@ -627,7 +813,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     🗑️ Delete
                 </button>
             </div>
-            `).join('') : `<div class="text-center py-4 text-gray-500">Tidak menemukan notifikasi untuk filter yang dipilih</div>`;
+            `).join('') : `<div class="text-center py-4 text-gray-500">No automatic pump activations found</div>`;
 
             document.getElementById('alerts-count').textContent = 
                 `Showing ${Math.min(start + this.rowsPerPage, this.filteredAlerts.length)} of ${this.filteredAlerts.length} alerts`;
@@ -636,7 +822,6 @@ document.addEventListener('DOMContentLoaded', function() {
         },
 
         formatAlertDate(timestamp) {
-            // Parse the timestamp string (format: YYYYMMDDHHmmss)
             if (typeof timestamp !== 'string' || timestamp.length !== 14) return timestamp;
             
             const year = timestamp.slice(0,4);
@@ -659,7 +844,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         data: cs.val() 
                     });
                 });
-                this.filteredAlerts = [...this.allAlerts.reverse()]; // Newest first
+                this.filteredAlerts = [...this.allAlerts.reverse()];
                 this.currentPage = 1;
                 this.renderList();
             } catch (err) {
@@ -671,12 +856,11 @@ document.addEventListener('DOMContentLoaded', function() {
             const startDate = document.getElementById('alerts-start-date').value;
             const endDate = document.getElementById('alerts-end-date').value;
             
-            // Convert to timestamp strings for comparison (YYYYMMDD format)
             const startTS = startDate ? startDate.replace(/-/g, '') : null;
             const endTS = endDate ? endDate.replace(/-/g, '') : null;
             
             this.filteredAlerts = this.allAlerts.filter(alert => {
-                const alertTS = alert.data.timestamp.slice(0,8); // Get just the YYYYMMDD part
+                const alertTS = alert.data.timestamp.slice(0,8);
                 
                 if (startTS && alertTS < startTS) return false;
                 if (endTS && alertTS > endTS) return false;

@@ -19,14 +19,23 @@ class AuthController extends Controller
             'email' => 'required|email',
             'password' => 'required'
         ]);
+        
         $database = app('firebase.database');
         $users = $database->getReference('users')->getValue();
+        
         foreach ($users as $key => $user) {
             if ($user['email'] === $request->email && Hash::check($request->password, $user['password'])) {
-                Session::put('user', $user);
+                // Store complete user data including role in session
+                Session::put('user', [
+                    'id' => $key, // Store Firebase user ID
+                    'name' => $user['name'],
+                    'email' => $user['email'],
+                    'role' => $user['role'] ?? 'user', // Default to 'user' if role not set
+                ]);
                 return redirect()->route('dashboard');
             }
         }
+        
         return back()->with('error', 'Email atau Password salah');
     }
     public function registerForm()
@@ -61,10 +70,12 @@ berhasil! Silakan login.');
         if (!Session::has('user')) {
             return redirect()->route('login.form');
         }
+        
         $database = app('firebase.database');
         $postsRef = $database->getReference('posts')->getValue();
+        
         return view('dashboard', [
-            'user' => Session::get('user'),
+            'user' => Session::get('user'), // Now includes role
             'posts' => $postsRef
         ]);
     }

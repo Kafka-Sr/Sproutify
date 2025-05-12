@@ -5,11 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SPROUTIFY - Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     <!-- Include Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
     <style>
+        body.dark-mode {
+        color: white;
+        background-color: #121212;
+      }
     /* Glassmorphism Effect with Farm Theme */
     .glass {
         background: rgba(255, 255, 255, 0.15);
@@ -136,25 +141,41 @@
         }
     }
 
-    /* Additional farm-themed elements */
-    .notification-item {
-        border-left: 4px solid #4CAF50;
-        transition: all 0.3s ease;
+    /* Custom Side Alert */
+    .side-alert {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        width: 300px;
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+        border-radius: 12px;
+        z-index: 1000;
+        transform: translateX(120%);
+        transition: transform 0.3s ease-out;
     }
 
-    .notification-item:hover {
-        background: rgba(139, 195, 74, 0.1);
-        transform: translateY(-2px);
+    .side-alert.show {
+        transform: translateX(0);
     }
 
-    /* Water drop effect for alerts */
-    @keyframes water-drop {
-        0% { opacity: 0; transform: translateY(-10px); }
-        100% { opacity: 1; transform: translateY(0); }
+    .side-alert .close {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        cursor: pointer;
     }
 
-    .alert-entry {
-        animation: water-drop 0.5s ease-out;
+    .delete-alert-btn {
+        display: none; /* Hidden by default */
+    }
+
+    .admin .delete-alert-btn {
+        display: inline-block; /* Only show for admin */
     }
     </style>
 </head>
@@ -192,6 +213,31 @@
             </div>
         </div>
     </nav>
+    
+    <script>
+        // Dark mode toggle with localStorage
+        const toggle = document.getElementById('darkToggle');
+        const html = document.documentElement;
+        const savedTheme = localStorage.getItem('theme');
+
+        if (savedTheme === 'dark') {
+            html.classList.add('dark');
+            toggle.checked = true;
+        } else {
+            html.classList.remove('dark');
+            toggle.checked = false;
+        }
+
+        toggle.addEventListener('change', function () {
+            if (this.checked) {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+    </script>
 
     <!-- Main Dashboard -->
     <div class="container mx-auto px-4 pt-24 pb-12">
@@ -255,6 +301,28 @@
                     </div>
                 </div>
                 </div>
+
+                <!-- Manual Pump Control -->
+                @if($user['role'] === 'admin')
+                <div class="glass rounded-xl p-6 col-span-1 md:col-span-2 lg:col-span-3 mb-8">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-700">Manual Pump Control</h3>
+                            <div class="text-xl mt-2">
+                                Current Status: <span id="pump-status-display">--</span>
+                            </div>
+                        </div>
+                        <div class="flex space-x-4">
+                            <button id="activate-pump-btn" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg transition">
+                                Activate Pump
+                            </button>
+                            <button id="deactivate-pump-btn" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg transition">
+                                Deactivate Pump
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                @endif
             
             <!-- Charts Section -->
             <div class="glass rounded-xl p-6 mb-8">
@@ -357,7 +425,7 @@
     <!-- Alerts Content -->
     <div id="alerts-content" class="tab-content hidden">
         <div class="flex justify-between items-center mb-6">
-            <h1 class="text-3xl font-bold text-gray-800">Watering Notifications</h1>
+            <h1 class="text-3xl font-bold text-gray-800">Automatic Pump Activations</h1>
             <div class="flex space-x-2">
                 <input type="date" id="alerts-start-date" class="glass rounded-lg px-3 py-1 w-[400px]">
                 <span class="text-sm">to</span>
@@ -369,7 +437,16 @@
         
         <div class="glass rounded-xl p-6">
             <div class="space-y-4" id="alerts-list">
-                <!-- Notifications will be inserted here by JavaScript -->
+                <!-- Sample alert entry (will be replaced by JavaScript) -->
+                <div class="alert-entry glass rounded-lg p-4">
+                    <div class="font-medium">12/05/2025 14:30:45</div>
+                    <div class="text-green-600">
+                        🌱 The automatic pump was turned on because the soil is dry
+                    </div>
+                    <div class="text-sm text-gray-500">
+                        Soil Moisture: 25% (KERING)
+                    </div>
+                </div>
             </div>
             <div class="mt-4 flex justify-between items-center">
                 <div class="text-sm text-gray-600" id="alerts-count">Showing 0 notifications</div>
@@ -379,29 +456,6 @@
                 </div>
             </div>
         </div>
-    </div>
-
-    <!-- Pump Status Notification Popup -->
-    <div id="pump-notification" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm">
-    <div class="glass rounded-xl p-6 max-w-md w-full mx-4">
-        <div class="flex justify-between items-start mb-4">
-        <h3 class="text-xl font-semibold text-green-600">🌱 Sistem Penyiraman Aktif</h3>
-        <button id="close-pump-notification" class="text-gray-500 hover:text-gray-700">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-        </button>
-        </div>
-        <p class="mb-6">Tanah terdeteksi kering. Tanaman berhasil disiram otomatis.</p>
-        <div class="flex space-x-3">
-        <button id="view-alerts-btn" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition">
-            Lihat Notifikasi
-        </button>
-        <button id="dismiss-pump-notification" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 px-4 rounded-lg transition">
-            Tutup
-        </button>
-        </div>
-    </div>
     </div>
 
 </div>
@@ -422,5 +476,12 @@
     <!-- Include Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="{{ asset('assets/js/dashboard.js') }}"></script>
+
+    <!-- Side Alert Notification -->
+    <div id="side-alert" class="side-alert hidden">
+        <span class="close">&times;</span>
+        <div id="alert-message"></div>
+        <small id="alert-time"></small>
+    </div>
 </body>
 </html>
