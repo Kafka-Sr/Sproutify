@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SPROUTIFY - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     <!-- Include Firebase SDK -->
@@ -93,6 +94,7 @@
     #start-date, #end-date,
     #alerts-start-date, #alerts-end-date {
         max-width: 150px;
+        font-size: 0.9rem;
         background: rgba(255, 255, 255, 0.2);
         border: 1px solid rgba(139, 195, 74, 0.3);
         color: #2E7D32;
@@ -179,16 +181,12 @@
     }
     </style>
 </head>
-<body class="font-sans bg-gradient-to-br from-green-50 to-blue-50 min-h-screen">
+<body class="font-[Poppins] bg-gradient-to-br from-green-50 to-blue-50 min-h-screen">
     <!-- Navbar -->
     <nav class="glass fixed w-full z-50">
         <div class="container mx-auto px-6 py-4 flex justify-between items-center">
             <div class="text-2xl font-bold text-green-600">SPROUTIFY</div>
             <div class="flex items-center space-x-4">
-                <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" class="sr-only peer">
-                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gray-700"></div>
-                </label>
                 <!-- User dropdown container -->
                 <div class="relative">
                     <button id="user-menu-button" class="flex items-center space-x-3 focus:outline-none">
@@ -214,31 +212,6 @@
         </div>
     </nav>
     
-    <script>
-        // Dark mode toggle with localStorage
-        const toggle = document.getElementById('darkToggle');
-        const html = document.documentElement;
-        const savedTheme = localStorage.getItem('theme');
-
-        if (savedTheme === 'dark') {
-            html.classList.add('dark');
-            toggle.checked = true;
-        } else {
-            html.classList.remove('dark');
-            toggle.checked = false;
-        }
-
-        toggle.addEventListener('change', function () {
-            if (this.checked) {
-                html.classList.add('dark');
-                localStorage.setItem('theme', 'dark');
-            } else {
-                html.classList.remove('dark');
-                localStorage.setItem('theme', 'light');
-            }
-        });
-    </script>
-
     <!-- Main Dashboard -->
     <div class="container mx-auto px-4 pt-24 pb-12">
         <!-- Centered Pill-Shaped Tabs Navigation -->

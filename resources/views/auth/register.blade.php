@@ -4,6 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Register</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* Animasi: muncul dari blur */
@@ -35,7 +36,7 @@
     }
   </style>
 </head>
-<body class="bg-green-50 flex items-center justify-center min-h-screen"
+<body class="font-[Poppins] bg-green-50 flex items-center justify-center min-h-screen"
       style="background-image: url('https://i.pinimg.com/736x/de/24/a7/de24a702b8f6ad435927755a345ff583.jpg'); background-size: cover; background-position: center;">
 
   <div class="relative h-full w-[500px] bg-gray-300 rounded-xl bg-clip-padding
