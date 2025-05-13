@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SPROUTIFY - Dashboard</title>
+    <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     <!-- Include Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
@@ -16,7 +17,7 @@
         color: white;
         background-color: #121212;
       }
-    /* Glassmorphism Effect with Farm Theme */
+    /* Glassmorphism Effect */
     .glass {
         background: rgba(255, 255, 255, 0.15);
         backdrop-filter: blur(10px);
@@ -40,7 +41,7 @@
         border-radius: 9999px;
     }
 
-    /* Farm-themed dropdown */
+    /* Dropdown */
     #user-dropdown {
         transition: all 0.3s ease;
         backdrop-filter: blur(10px);
@@ -90,7 +91,7 @@
         border-bottom: 2px solid #4CAF50;
     }
 
-    /* Date filter controls with farm style */
+    /* Date filter controls */
     #start-date, #end-date,
     #alerts-start-date, #alerts-end-date {
         max-width: 150px;
@@ -128,19 +129,20 @@
             flex-wrap: wrap;
             gap: 0.5rem;
         }
-        
-        #start-date, #end-date,
-        #alerts-start-date, #alerts-end-date {
-            max-width: 120px;
-            font-size: 0.9rem;
-        }
-        
-        #apply-filters, #reset-filters,
-        #apply-alerts-filters, #reset-alerts-filters {
-            min-width: 70px;
-            padding: 0.25rem 0.5rem;
-            font-size: 0.8rem;
-        }
+    }
+
+    #history-sensor-select {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(139, 195, 74, 0.3);
+        color: #2E7D32;
+        border-radius: 8px;
+        padding: 8px 12px;
+        transition: all 0.2s ease;
+    }
+
+    #history-sensor-select:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.3);
     }
 
     /* Custom Side Alert */
@@ -196,7 +198,7 @@
                         <div>{{ $user['name'] }}</div>
                     </button>
                     
-                    <div id="user-dropdown" class="hidden absolute left-0 mt-3 w-40 glass rounded-lg shadow-xl py-2 z-50">
+                    <div id="user-dropdown" class="hidden absolute left-0 mt-4 w-40 glass rounded-lg shadow-xl py-2 z-50">
                         <form method="POST" action="{{ route('logout') }}" class="block px-4 py-2 text-gray-800 hover:bg-green-100 transition-colors">
                             @csrf
                             <button type="submit" class="w-full text-left flex items-center space-x-2">

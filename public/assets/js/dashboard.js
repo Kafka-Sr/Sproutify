@@ -10,10 +10,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const pumpStatusRef = firebase.database().ref(`Database/${userId}/pump_status`);
     const soilStatusRef = firebase.database().ref(`Database/${userId}/soil_status`);
 
-    // Add this line right before the end of the DOMContentLoaded function:
+    // Add this line right before the end of the DOMContentLoaded function
     setupPumpControls();
 
-    // Pump Control
+    // INI PUMP CONTROL MANUAL
     function setupPumpControls() {
         // DOM Elements
         const activatePumpBtn = document.getElementById('activate-pump-btn');
@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Alert System
+    // INI ALERTS (ON SIDE OF SCREEN)
     let lastAlertKey = null;
 
     // Initialize alerts
@@ -255,6 +255,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const readingsRef = firebase.database().ref(`Database/${userId}/readings`);
     const ref = firebase.database().ref(`Database/${userId}/readings`); 
 
+    // INI LOGOUT
     const userMenuButton = document.getElementById('user-menu-button');
     const userDropdown = document.getElementById('user-dropdown');
 
@@ -532,18 +533,34 @@ document.addEventListener('DOMContentLoaded', function() {
         return data.map(item => {
             const filteredData = {...item.data};
             
+            // Keep only the selected sensor data
             if (sensorType === 'temperature') {
-                delete filteredData.humidity;
-                delete filteredData.soil_percentage;
+                return {
+                    ...item,
+                    data: {
+                        timestamp: filteredData.timestamp,
+                        temperature: filteredData.temperature
+                    }
+                };
             } else if (sensorType === 'humidity') {
-                delete filteredData.temperature;
-                delete filteredData.soil_percentage;
+                return {
+                    ...item,
+                    data: {
+                        timestamp: filteredData.timestamp,
+                        humidity: filteredData.humidity
+                    }
+                };
             } else if (sensorType === 'soil') {
-                delete filteredData.temperature;
-                delete filteredData.humidity;
+                return {
+                    ...item,
+                    data: {
+                        timestamp: filteredData.timestamp,
+                        soil_percentage: filteredData.soil_percentage
+                    }
+                };
             }
             
-            return {...item, data: filteredData};
+            return item;
         });
     }
 
@@ -573,39 +590,74 @@ document.addEventListener('DOMContentLoaded', function() {
         renderTable(currentPage);
     }
 
+    document.getElementById('history-sensor-select').addEventListener('change', applyFilters);
+
     // Update renderTable to use filteredData
     function renderTable(page = 1) {
         tbody.innerHTML = '';
         const start = (page-1)*rowsPerPage;
         const end = start + rowsPerPage;
         const slice = filteredData.slice(start, end);
-
+    
         if (!slice.length) {
             tbody.innerHTML = `
             <tr>
-                <td colspan="4" class="text-center py-4">Tidak menemukan data untuk filter yang dipilih</td>
+                <td colspan="4" class="text-center py-4">No data found for selected filters</td>
             </tr>`;
-            // Update the count display even when no results
             document.getElementById('history-count').textContent =
                 `Showing 0 of ${filteredData.length} entries`;
             document.getElementById('history-prev').disabled = true;
             document.getElementById('history-next').disabled = true;
             return;
         }
-
+    
+        const sensorType = document.getElementById('history-sensor-select').value;
+        
         tbody.innerHTML = slice.map(({ data }) => {
-            const T = data.temperature ? parseFloat(data.temperature).toFixed(2) : '-';
-            const H = data.humidity ? parseFloat(data.humidity).toFixed(2) : '-';
-            const S = data.soil_percentage ? parseFloat(data.soil_percentage).toFixed(2) : '-';
-            return `
-            <tr>
-                <td class="px-4 py-2">${formatDate(data.timestamp)}</td>
-                <td class="px-4 py-2">${H}</td>
-                <td class="px-4 py-2">${T}</td>
-                <td class="px-4 py-2">${S}</td>
-            </tr>`;
+            const timestamp = formatDate(data.timestamp);
+            
+            if (sensorType === 'temperature') {
+                const T = data.temperature ? parseFloat(data.temperature).toFixed(2) : '-';
+                return `
+                <tr>
+                    <td class="px-4 py-2">${timestamp}</td>
+                    <td class="px-4 py-2">-</td>
+                    <td class="px-4 py-2">${T}</td>
+                    <td class="px-4 py-2">-</td>
+                </tr>`;
+            } else if (sensorType === 'humidity') {
+                const H = data.humidity ? parseFloat(data.humidity).toFixed(2) : '-';
+                return `
+                <tr>
+                    <td class="px-4 py-2">${timestamp}</td>
+                    <td class="px-4 py-2">${H}</td>
+                    <td class="px-4 py-2">-</td>
+                    <td class="px-4 py-2">-</td>
+                </tr>`;
+            } else if (sensorType === 'soil') {
+                const S = data.soil_percentage ? parseFloat(data.soil_percentage).toFixed(2) : '-';
+                return `
+                <tr>
+                    <td class="px-4 py-2">${timestamp}</td>
+                    <td class="px-4 py-2">-</td>
+                    <td class="px-4 py-2">-</td>
+                    <td class="px-4 py-2">${S}</td>
+                </tr>`;
+            } else {
+                // Default case (all sensors)
+                const T = data.temperature ? parseFloat(data.temperature).toFixed(2) : '-';
+                const H = data.humidity ? parseFloat(data.humidity).toFixed(2) : '-';
+                const S = data.soil_percentage ? parseFloat(data.soil_percentage).toFixed(2) : '-';
+                return `
+                <tr>
+                    <td class="px-4 py-2">${timestamp}</td>
+                    <td class="px-4 py-2">${H}</td>
+                    <td class="px-4 py-2">${T}</td>
+                    <td class="px-4 py-2">${S}</td>
+                </tr>`;
+            }
         }).join('');
-
+    
         document.getElementById('history-count').textContent =
             `Showing ${Math.min(filteredData.length, page*rowsPerPage)} of ${filteredData.length} entries`;
         document.getElementById('history-prev').disabled = page === 1;
