@@ -1,0 +1,363 @@
+        /* Sprout Container */
+        .sprout-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Image-based Sprout Animation */
+        .sprout-animation {
+            position: absolute;
+            top: 59.5%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(1);
+            width: 580px;
+            height: auto;
+            z-index: 10;
+            transition: all 0.5s ease;
+        }
+        
+        /* Text */
+        .hero-content {
+            position: relative;
+            z-index: 20;
+            margin-top: 20px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            padding: 1rem;
+            padding-top: 20vh;
+        }
+
+        .hero-content h1 {
+            color: #1a1a1a;
+            font-weight: 700;
+            font-size: 2rem;
+            line-height: 1.2;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.5em;
+        }
+
+        .hero-content p {
+            color: #333333;
+            font-weight: 500;
+            font-size: 1.5rem;
+            text-shadow: 0.5px 0.5px 1px rgba(0, 0, 0, 0.2);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+  
+        /* SPROUTIFY title */
+        .bg-text {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            font-size: 10vw;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.8);
+            text-shadow: 2px 2px 2px rgba(0, 0, 0, 0.3);
+            z-index: 1;
+            white-space: nowrap;
+            letter-spacing: 0.2em;
+            transition: all 0.5s ease;
+        }
+        
+        /* Glassmorphism Button */
+        .glass-button {
+            display: inline-block;
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            background-color: rgba(255, 255, 255, 0.2);
+            color:rgb(255, 255, 255);
+            text-align: center;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            margin-top: 5rem;
+        }
+
+        .glass-button:hover {
+            background-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .glass-button:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 255, 0, 0.5);
+        }
+        
+        /* Soil Transition Effect */
+        .soil-bg {
+            background: linear-gradient(to bottom, #f5f5f4, #57534e);
+            height: 200vh;
+            position: relative;
+        }
+        
+        .soil-content {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        
+        /* Glassmorphism Effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+                    
+        /* Navbar */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 50;
+            background-color: #16a34a;
+            background-color: transparent;
+            transition: background-color 0.3s ease, backdrop-filter 0.3s ease;
+        }
+
+        /* Glassmorphism navbar after scroll */
+        nav.scrolled {
+            background-color: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        /* Flying Leaf Animation */
+        .flying-leaf {
+            position: absolute;
+            left: -150px;
+            width: 80px;
+            opacity: 0.8;
+            animation: fly-across 15s linear infinite;
+            z-index: 50;
+            pointer-events: none;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+        }
+
+        @keyframes fly-across {
+            0% {
+                transform: translateX(0) rotate(0deg) translateY(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            50% {
+                transform: translateX(50vw) rotate(20deg) translateY(10vh);
+            }
+            100% {
+                transform: translateX(100vw) rotate(45deg) translateY(-5vh);
+                opacity: 0;
+            }
+        }
+
+        @keyframes floatLeaf {
+            0% {
+                transform: translateX(0) translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            50% {
+                transform: translateX(50vw) translateY(20px) rotate(45deg);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateX(100vw) translateY(40px) rotate(90deg);
+                opacity: 0;
+            }
+        }
+
+        .leaf-float {
+            position: absolute;
+            top: 0;
+            animation: floatLeaf 12s linear infinite;
+            pointer-events: none;
+            z-index: 20;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+        }
+
+        /* Variasi untuk daun berbeda */
+        .leaf1 { top: 50px; left: -60px; animation-delay: 0s; }
+        .leaf2 { top: 100px; left: -80px; animation-delay: 3s; }
+        .leaf3 { top: 150px; left: -100px; animation-delay: 6s; }
+
+        @keyframes pulseSprout {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.05); }
+        }
+
+        .feature-card {
+            background-color: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+            transition: all 0.5s ease;
+            transform: translateY(20px);
+            opacity: 0;
+        }
+
+        .feature-card.animate {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .feature-card:hover {
+            background-color: rgba(200, 255, 200, 0.4);
+            transform: translateY(-5px) scale(1.03);
+        }
+        
+        .feature-card {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-card:hover {
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Particle containers */
+        .particles-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Adjust z-index for content in sections with particles */
+        .hero-content, 
+        .soil-content,
+        .features-content,
+        .team-content {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Make sure particles don't interfere with clickable elements */
+        #particles-hero, #particles-features, #particles-team {
+            pointer-events: none;
+        }
+
+        .min-h-screen {
+            min-height: 100vh;
+        }
+
+        .particles-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1; /* Changed from 0 to 1 */
+            pointer-events: none;
+        }
+
+        #features, #team {
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Team Card Animation */
+        .team-card {
+            transition: all 0.5s ease;
+            transform: translateY(20px);
+            opacity: 0;
+        }
+
+        .team-card.animate {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .team-card:hover .team-img {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .team-img {
+            transition: all 0.5s ease;
+        }
+
+        /* Growing Animation for Sprout */
+        @keyframes grow {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        .growing {
+            animation: grow 1.5s ease-out forwards;
+        }
+
+        /* Floating Animation */
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        /* Scroll Down Indicator */
+        .scroll-down {
+            position: absolute;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            color: white;
+            font-size: 14px;
+            text-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+
+        .scroll-down::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            width: 2px;
+            height: 30px;
+            background: white;
+            animation: scrollDown 1.5s infinite;
+        }
+
+        @keyframes scrollDown {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(20px); opacity: 0; }
+        }
+
+        /* Section Title Animation */
+        .section-title {
+            position: relative;
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background: #16a34a;
+            transition: width 0.5s ease;
+        }
+
+        .section-title.animate::after {
+            width: 100%;
+        }
