@@ -219,10 +219,10 @@
         <!-- Centered Pill-Shaped Tabs Navigation -->
         <div class="flex justify-center mb-8">
             <div class="glass-pill inline-flex p-1">
-                <button id="dashboard-tab" class="tab-active py-2 px-6 rounded-full transition-all">Dashboard</button>
-                <button id="history-tab" class="py-2 px-6 rounded-full transition-all hover:bg-white hover:bg-opacity-20">History</button>
-                <button id="notes-tab" class="py-2 px-6 rounded-full transition-all hover:bg-white hover:bg-opacity-20">Notes</button>
-                <button id="alerts-tab" class="py-2 px-6 rounded-full transition-all hover:bg-white hover:bg-opacity-20">Alerts</button>
+                <button id="dashboard-tab" class="tab-active py-2 px-6 rounded-full hover:bg-[#dff0d7] transition-all hover:bg-opacity-70">Dashboard</button>
+                <button id="history-tab" class="py-2 px-6 rounded-full transition-all hover:bg-[#dff0d7] transition-all hover:bg-opacity-70">History</button>
+                <button id="notes-tab" class="py-2 px-6 rounded-full transition-all hover:bg-[#dff0d7] transition-all hover:bg-opacity-70">Notes</button>
+                <button id="alerts-tab" class="py-2 px-6 rounded-full transition-all hover:bg-[#dff0d7] transition-all hover:bg-opacity-70">Alerts</button>
             </div>
         </div>
 

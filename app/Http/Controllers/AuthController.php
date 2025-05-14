@@ -9,20 +9,26 @@ use App\Models\User;
 
 class AuthController extends Controller
 {
+    // Show the login form
     public function loginForm()
     {
         return view('auth.login');
     }
+
+    // Handle the login request
     public function login(Request $request)
     {
+        // Validate the email and password fields
         $request->validate([
             'email' => 'required|email',
             'password' => 'required'
         ]);
         
+        // Access the Firebase database to retrieve users
         $database = app('firebase.database');
         $users = $database->getReference('users')->getValue();
         
+        // Loop through each user to check credentials
         foreach ($users as $key => $user) {
             if ($user['email'] === $request->email && Hash::check($request->password, $user['password'])) {
                 // Store complete user data including role in session
@@ -35,16 +41,17 @@ class AuthController extends Controller
                 return redirect()->route('dashboard');
             }
         }
-        
+        // Error if not valid
         return back()->with('error', 'Email atau Password salah');
     }
     public function registerForm()
     {
         return view('auth.register');
     }
+    // User regist request
     public function register(Request $request)
     {
-        // Validasi input
+        // Validasi registration input
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
@@ -62,8 +69,7 @@ class AuthController extends Controller
             'role' => 'user',
             'created_at' => now()->toDateTimeString(),
         ]);
-        return redirect()->route('login.form')->with('success', 'Registrasi
-berhasil! Silakan login.');
+        return redirect()->route('login.form')->with('success', 'Registration successful! You may now login.');
     }
     public function dashboard()
     {

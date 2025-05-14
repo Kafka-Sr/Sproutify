@@ -41,7 +41,7 @@
             <div class="bg-text floating">SPROUTIFY</div> 
             <div class="hero-content" style="z-index: 30;">
                 <h1 class="text-2xl md:text-3xl font-light mb-4 animate__animated animate__fadeInDown">
-                    Pantau Pertumbuhan Bibitmu
+                    Pantau Pertumbuhan Tanamanmu
                 </h1>
                 <p class="text-sm md:text-base text-black mb-8 max-w-md mx-auto animate__animated animate__fadeIn animate__delay-1s">
                     Teknologi real-time untuk hasil panen optimal
@@ -87,14 +87,14 @@
                     <p class="text-black">Pantau kondisi tanaman setiap saat dengan data sensor yang akurat</p>
                 </div>
                 <div class="feature-card p-8 rounded-xl">
-                    <div class="text-4xl mb-4 text-green-600">💧</div>
-                    <h3 class="text-xl font-bold mb-2 text-black">Notifikasi Cerdas</h3>
-                    <p class="text-black">Dapatkan peringatan ketika tanaman membutuhkan perhatian</p>
+                    <div class="text-4xl mb-4 text-green-600">📝</div>
+                    <h3 class="text-xl font-bold mb-2 text-black">Catatan Perkembangan</h3>
+                    <p class="text-black">Dokumentasikan pertumbuhan tanaman dengan mudah dan rapi</p>
                 </div>
                 <div class="feature-card p-8 rounded-xl">
-                    <div class="text-4xl mb-4 text-green-600">📊</div>
-                    <h3 class="text-xl font-bold mb-2 text-black">Analisis Pertumbuhan</h3>
-                    <p class="text-black">Lacak perkembangan tanaman dari waktu ke waktu</p>
+                    <div class="text-4xl mb-4 text-green-600">💧</div>
+                    <h3 class="text-xl font-bold mb-2 text-black">Alerts</h3>
+                    <p class="text-black">Dapatkan peringatan ketika tanaman sudah disiram otomatis</p>
                 </div>
             </div>
         </div>

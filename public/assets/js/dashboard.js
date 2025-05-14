@@ -292,6 +292,8 @@ document.addEventListener('DOMContentLoaded', function() {
         alerts: document.getElementById('alerts-content')
     };
 
+    // INI DASHBOARD DATA
+    // Inisialisasi data dashboard
     const Hum = document.getElementById('hum');
     const Soil = document.getElementById('soil');
     const Temp = document.getElementById('temp');
@@ -430,9 +432,9 @@ document.addEventListener('DOMContentLoaded', function() {
         const dt = parseTimestampString(tsString);
         if (!dt || isNaN(dt)) return '-';
         const pad = n => n.toString().padStart(2,'0');
-        return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
-            + ` ${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}`;
+        return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}`;
     }
+    
 
     // --- History setup ---
     let allData = [];
