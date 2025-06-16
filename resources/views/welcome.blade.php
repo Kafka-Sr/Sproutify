@@ -15,9 +15,9 @@
     
 <body class="font-[Poppins] bg-white text-black">
     <!-- Flying Leaves -->
-    <img src="assets/img/leaf1.png" class="flying-leaf" style="top: 10%; animation-delay: 0s;">
-    <img src="assets/img/leaf2.png" class="flying-leaf" style="top: 20%; animation-delay: 5s;">
-    <img src="assets/img/leaf3.png" class="flying-leaf" style="top: 30%; animation-delay: 10s;">
+    <img src="{{ asset('assets/img/leaf1.png') }}" class="flying-leaf" style="top: 10%; animation-delay: 0s;">
+    <img src="{{ asset('assets/img/leaf2.png') }}" class="flying-leaf" style="top: 20%; animation-delay: 5s;">
+    <img src="{{ asset('assets/img/leaf3.png') }}" class="flying-leaf" style="top: 30%; animation-delay: 10s;">
     <!-- Daun-daun terbang -->
     <img src="{{ asset('assets/img/leaf1.png') }}" class="leaf-float leaf1 w-10">
     <img src="{{ asset('assets/img/leaf2.png') }}" class="leaf-float leaf2 w-12">
