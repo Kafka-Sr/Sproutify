@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Controller;
 use App\Http\Controllers\FirebaseController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PostController;

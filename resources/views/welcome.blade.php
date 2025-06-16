@@ -60,7 +60,7 @@
     <!-- Soil Section (Parallax + Reduced Height) -->
     <div class="relative h-[80vh] overflow-hidden" id="soilSection">
         <div class="absolute inset-0 bg-fixed bg-center bg-cover opacity-80" 
-            style="background-image: url('https://images.unsplash.com/photo-1715766911065-83723bc00d2f?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDN8fHxlbnwwfHx8fHw%3D'); z-index: 0;">
+            style="background-image: url('https://chili-plants.com/media/image/opc/xl/capsicum-seedling.webp'); z-index: 0;">
         </div>
         <div class="relative z-10 h-full flex flex-col items-center justify-center text-center px-4">
             <h2 class="text-4xl md:text-5xl font-bold mb-4 text-white drop-shadow-lg section-title">
